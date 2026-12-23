@@ -5,7 +5,7 @@
 ## Open a library
 
 Launch **Threadline** and choose a source. The app waits for your choice
-before it opens a library. The [build instructions](../README.md#get-started)
+before it opens a library. The [build instructions](../README.md#build-from-source)
 cover running from source.
 
 - **Messages on This Mac** opens `~/Library/Messages/chat.db` directly.

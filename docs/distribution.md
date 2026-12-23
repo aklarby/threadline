@@ -2,7 +2,7 @@
 
 [Back to Threadline](../README.md) · [Development and tests](development.md)
 
-Publishing the source is enough for people to [build their own copy](../README.md#get-started)
+Publishing the source is enough for people to [build their own copy](../README.md#build-from-source)
 with the Xcode Command Line Tools. That route requires no paid Apple membership.
 The desktop app runs locally. It needs neither an App Store listing nor a hosted backend.
 
@@ -74,5 +74,6 @@ and an authorized [notarytool keychain profile](https://developer.apple.com/docu
   **Threadline checks** workflow on GitHub.
 - Tag the tested commit and attach only the notarized DMG and its checksum to a
   [GitHub Release](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases).
-  Link the release from the README once it’s available. Never upload the entire
-  `dist` directory. The local Homebrew formula includes a path on the build Mac.
+  Name the assets `Threadline.dmg` and `Threadline.dmg.sha256` to keep the
+  README download link working. Never upload the entire `dist` directory.
+  The local Homebrew formula includes a path on the build Mac.
