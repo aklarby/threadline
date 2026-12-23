@@ -13,7 +13,8 @@ identity="-"
 case "${1:-}" in
   "") ;;
   --dmg)
-    stage="$(mktemp -d "$PWD/build/dmg.XXXXXXXX")"
+    # Synced project folders can add Finder metadata that invalidates signing.
+    stage="$(mktemp -d "${TMPDIR:-/tmp}/threadline-dmg.XXXXXXXX")"
     trap 'rm -rf -- "$stage"' EXIT
     app="$stage/image/Threadline.app"
     if [[ $# == 3 && "$2" == --identity && "$3" == "Developer ID Application: "* ]]; then
