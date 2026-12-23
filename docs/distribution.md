@@ -69,10 +69,9 @@ and an authorized [notarytool keychain profile](https://developer.apple.com/docu
 
 - Keep signing keys, certificates, keychain profiles, local libraries, exports,
   and real conversations out of the repository. Use the fictional demo for images.
-- [Protect `main`](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches)
-  after the first CI run. Require a pull request and the `verify` status check.
-  For a solo project, you can require a pull request without requiring a second reviewer.
-  Apply the rule to admins too if you want it to cover your own pushes.
+- Changes to `main` go through a pull request, including administrator changes.
+  Run the [tests](development.md#test-and-package) locally or start the optional
+  **Threadline checks** workflow on GitHub.
 - Tag the tested commit and attach only the notarized DMG and its checksum to a
   [GitHub Release](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases).
   Link the release from the README once it’s available. Never upload the entire

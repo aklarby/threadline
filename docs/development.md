@@ -37,8 +37,11 @@ Use a virtual environment for the optional browser test.
     .venv/bin/python tests/browser_smoke.py --engine webkit
 
 Use `--engine chrome` to run the test with an installed copy of Chrome.
-The included macOS workflow also builds the app and tests Homebrew when
-pushed to GitHub. To generate a distributable formula after choosing a repository,
+To run the full suite on a hosted Mac, open **Actions → Threadline checks →
+Run workflow** on GitHub and select a branch. The workflow includes a native
+build and a Homebrew installation test. It runs only when requested.
+
+To generate a distributable formula after choosing a repository,
 run `python3 tools/build.py --github OWNER/REPOSITORY`. Upload the generated
 tar.gz to the corresponding v1.0.0 release and place `dist/threadline.rb` in
 your tap's Formula directory. The default build uses a local file URL. Never
