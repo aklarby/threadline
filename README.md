@@ -11,7 +11,8 @@
 </p>
 
 <p align="center">
-  <a href="#get-started">Get started</a> ·
+  <strong><a href="https://github.com/aklarby/threadline/releases/latest/download/Threadline.dmg">Download for Mac</a></strong> ·
+  <a href="https://github.com/aklarby/threadline/releases/latest">Release notes</a> ·
   <a href="docs/guide.md">User guide</a> ·
   <a href="docs/guide.md#browser-and-command-line">Command line</a> ·
   <a href="docs/development.md">Contributing</a>
@@ -24,13 +25,10 @@
 
 ## Get started
 
-With the Xcode Command Line Tools and Python 3.9 or later installed, open
-Terminal in the project folder and build the Mac app.
-
-```sh
-./build-macos.sh
-open Threadline.app
-```
+[Download Threadline.dmg](https://github.com/aklarby/threadline/releases/latest/download/Threadline.dmg),
+open it, and drag **Threadline** into **Applications**. Eject the disk image
+and launch the app from Applications. The signed, notarized download runs on
+Apple silicon and Intel Macs and includes the Python runtime.
 
 **Try it first.** Choose **Explore Sample Data** to open 14 fictional conversations
 without granting access to Messages or Contacts. The screenshots show this sample.
@@ -41,8 +39,6 @@ or pick a date on the timeline.
 **Open your history.** Choose **Messages on This Mac** to open the default library.
 If macOS asks for permission, follow the [folder access guide](docs/guide.md#folder-access).
 **Open Another Library…** lets you browse an existing backup instead.
-
-You can also try the sample in a browser with `python3 run.py demo`.
 
 ## Find a photo across conversations
 
@@ -73,6 +69,18 @@ uses no hosted service, opens no listening port, and collects no analytics.
 [Contacts](docs/guide.md#contacts) can supply names and photos with your permission.
 Contact names stay out of exports by default. **Exports are unencrypted.**
 [See what Threadline reads and stores](docs/guide.md#data-and-privacy).
+
+## Build from source
+
+With the Xcode Command Line Tools and Python 3.9 or later installed, open
+Terminal in the project folder and build the Mac app.
+
+```sh
+./build-macos.sh
+open Threadline.app
+```
+
+To try the fictional conversations in a browser, run `python3 run.py demo`.
 
 ---
 
