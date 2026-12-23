@@ -57,7 +57,9 @@ if [[ -n "$stage" ]]; then
   python3 -I -B tools/check_reader.py "$dest"
   codesign --verify --strict "$dest/Helpers/ThreadlineReader"
   for exe in "$dest/MacOS/Threadline" "$dest/Helpers/ThreadlineReader"; do
-    lipo "$exe" -verify_arch arm64 x86_64
+    # Xcode 27.3's lipo treats a second architecture as another input file.
+    lipo "$exe" -verify_arch arm64
+    lipo "$exe" -verify_arch x86_64
   done
   codesign --force "${signature[@]}" --options runtime "$app"
 else
