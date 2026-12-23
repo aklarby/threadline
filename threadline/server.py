@@ -8,6 +8,7 @@ import sys
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from importlib.resources import files
+from socketserver import TCPServer
 from urllib.parse import parse_qs, quote
 from . import export, media as gallery_media, service
 
@@ -26,8 +27,14 @@ class LocalServer(ThreadingHTTPServer):
         self.source = source
         self.secret = secrets.token_urlsafe(32)
         super().__init__(("127.0.0.1", 0), Handler)
-        self.host = "127.0.0.1:"+str(self.server_port)
+        self.host = f"{self.server_name}:{self.server_port}"
         self.url = "http://"+self.host+"/#"+self.secret
+
+    def server_bind(self):
+        # HTTPServer normally performs a reverse lookup here. The viewer only
+        # serves the numeric loopback address and can start without a resolver.
+        TCPServer.server_bind(self)
+        self.server_name, self.server_port = self.server_address
 
     def handle_error(self, request, client_address):
         print("A local request failed. Retry in the viewer.", file=sys.stderr)

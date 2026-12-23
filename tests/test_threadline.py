@@ -14,6 +14,7 @@ import unittest
 import urllib.parse
 import zipfile
 from pathlib import Path
+from unittest.mock import patch
 
 from threadline import database as db, demo, export, server
 
@@ -153,6 +154,13 @@ class DatabaseTests(unittest.TestCase):
         self.assertEqual(len(json.loads(dest.read_text())),7)
         self.assertNotEqual(subprocess.run(cmd,capture_output=True).returncode,0)
         self.assertEqual(dest.stat().st_mode&0o077,0)
+
+    def test_viewer_starts_without_reverse_dns(self):
+        with patch("socket.gethostbyaddr", side_effect=AssertionError("unexpected reverse lookup")):
+            with server.LocalServer(self.source) as viewer:
+                self.assertEqual(viewer.server_name, "127.0.0.1")
+                self.assertGreater(viewer.server_port, 0)
+                self.assertEqual(viewer.host, f"127.0.0.1:{viewer.server_port}")
 
     def test_http(self):
         s=server.LocalServer(self.source)
