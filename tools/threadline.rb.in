@@ -1,0 +1,25 @@
+class Threadline < Formula
+  desc "Browse and export long Messages conversations locally"
+@HOMEPAGE@  url "@URL@"
+  version "@VERSION@"
+  sha256 "@SHA256@"
+  license "MIT"
+
+  depends_on :macos
+  depends_on "python@3.13"
+
+  def install
+    libexec.install "threadline.pyz"
+    python = Formula["python@3.13"].opt_bin/"python3.13"
+    (bin/"threadline").write <<~EOS
+      #!/bin/sh
+      exec "#{python}" -I "#{libexec}/threadline.pyz" "$@"
+    EOS
+    chmod 0755, bin/"threadline"
+  end
+
+  test do
+    assert_match version.to_s, shell_output("#{bin}/threadline --version")
+    assert_match "Maya Chen", shell_output("#{bin}/threadline chats --demo")
+  end
+end

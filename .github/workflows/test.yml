@@ -1,0 +1,38 @@
+name: Threadline checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Exercise the SQLite reader, CLI, server, and exporters
+        run: python3 -m unittest discover -s tests -v
+      - name: Build and verify the Mac app
+        run: ./build-macos.sh
+      - name: Test the packaged viewer logic
+        run: |
+          python3 tools/build.py
+          THREADLINE_APP=dist/threadline.pyz node --test tests/reader.test.cjs
+          ruby -c dist/threadline.rb
+      - name: Exercise the viewer with generated chats in WebKit
+        run: |
+          python3 -m pip install playwright
+          python3 -m playwright install webkit
+          python3 tests/browser_smoke.py --engine webkit
+      - name: Verify the local Homebrew formula on macOS
+        run: |
+          git config --global user.name "Threadline CI"
+          git config --global user.email "threadline-ci@users.noreply.github.com"
+          bash install.sh --brew
+          brew test threadline/local/threadline

@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' blob: threadline-contact:; media-src blob:; form-action 'self'; base-uri 'none'">
+<title>Threadline</title>
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="style.css">
+<script defer src="app.js"></script>
+<script defer src="gallery.js"></script>
+</head>
+<body>
+<div id="shell" inert>
+  <aside id="sidebar">
+    <div class="brand">
+      <span id="mode"></span>
+      <button id="closeLibrary" data-icon="back" hidden>Close Sample</button>
+      <button id="contacts" data-icon="contact" aria-pressed="false" hidden><span id="contactLabel">Use Contacts</span></button>
+      <button class="glass icon" id="libraryMenu" data-icon="menu" aria-expanded="false" aria-label="Library options" title="Library options"></button>
+    </div>
+    <div id="options" hidden>
+      <span id="total"></span>
+      <button id="reload" data-icon="reload">Refresh from Disk</button>
+      <button id="keys" data-icon="keyboard">Keyboard Shortcuts</button>
+      <button id="leave" data-icon="back" hidden>Close Library</button>
+    </div>
+    <label class="input" id="filterBox"><i data-icon="search"></i><input id="filter" spellcheck="false" autocomplete="off" type="search" maxlength="512" placeholder="Search" aria-label="Search people and messages" title="Search all conversations (⌘K)"></label>
+    <button id="allMedia" data-icon="photos" aria-controls="mediaPane" title="All Media (⇧⌘G)">All Media</button>
+    <div id="library">
+      <div id="pinned" aria-label="Pinned conversations" hidden></div>
+      <h2 class="resultsLabel" id="peopleLabel" hidden>Conversations</h2>
+      <nav id="list" aria-label="Conversations"></nav>
+      <button id="morePeople" class="seeMore" hidden>Show all conversations</button>
+      <section id="messageResults" hidden>
+        <h2 class="resultsLabel">Messages</h2>
+        <div id="hits"></div>
+        <p id="searchState" role="status"></p>
+        <button id="moreMessages" class="seeMore" hidden>Show more messages</button>
+      </section>
+    </div>
+  </aside>
+  <main>
+    <div id="content">
+      <section id="reader">
+        <header>
+          <button class="glass icon" id="toggle" data-icon="panel" title="Toggle sidebar" aria-label="Toggle sidebar"></button>
+          <button id="person" aria-haspopup="dialog" title="Conversation details, photos and videos">
+            <span id="portrait"></span>
+            <span class="glass titleLine"><strong id="name">Threadline</strong><i data-icon="right"></i></span>
+          </button>
+          <span class="grow"></span>
+          <button class="glass icon" id="showTimeline" data-icon="history" aria-pressed="false" aria-label="Toggle timeline" title="Timeline"></button>
+          <button class="glass icon" id="export" data-icon="share" aria-label="Export" title="Export messages"></button>
+        </header>
+        <div id="toolbar">
+          <button class="glass" id="day" data-icon="calendar" title="Jump to a date"><span>Jump to date</span></button>
+          <div id="searchBar" class="input glass">
+            <button id="find" class="icon" data-icon="search" aria-label="Find in conversation" title="Find in conversation (⌘F)"></button>
+            <input id="query" placeholder="Search this conversation" aria-label="Search this conversation" type="text" spellcheck="false" autocomplete="off">
+            <div id="matchTools" hidden>
+              <span id="results" role="status"></span>
+              <button id="prev" class="icon" data-icon="up" title="Previous match" aria-label="Previous match"></button>
+              <button id="next" class="icon" data-icon="down" title="Next match" aria-label="Next match"></button>
+              <button id="closeFind" class="icon" data-icon="x" title="Close search" aria-label="Close search"></button>
+            </div>
+          </div>
+          <div class="glass jumps">
+            <button id="first" class="icon" data-icon="first" title="First message" aria-label="First message"></button>
+            <button id="last" class="icon" data-icon="last" title="Latest message" aria-label="Latest message"></button>
+          </div>
+        </div>
+        <div id="scroll" tabindex="0" aria-label="Conversation transcript">
+          <div id="space"><div id="rows"></div></div>
+        </div>
+        <div id="conversationSkeleton" aria-hidden="true" hidden></div>
+        <div id="loading" role="status" hidden></div>
+      </section>
+      <aside id="timeline" hidden>
+        <h2>Timeline</h2>
+        <div id="rail" tabindex="0" role="slider" aria-label="Jump through time" aria-orientation="vertical" aria-valuemin="0">
+          <div id="ticks"></div><div id="bars"></div><div id="thumb"></div><span id="tip" hidden></span>
+        </div>
+        <div id="position"></div>
+      </aside>
+    </div>
+    <section id="mediaPane" class="acrossChats" aria-labelledby="peopleTitle" hidden></section>
+  </main>
+</div>
+<div id="gate">
+  <div class="intro">
+    <div class="identity">
+      <svg class="ribbons" viewBox="0 0 340 424" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="silver" x1=".04" x2=".9" y1="0" y2="1">
+            <stop stop-color="white" stop-opacity=".33"/><stop offset=".36" stop-color="#ffffff" stop-opacity=".05"/>
+            <stop offset=".69" stop-color="#fff" stop-opacity=".01"/><stop offset="1" stop-color="#fff" stop-opacity=".34"/>
+          </linearGradient>
+          <linearGradient id="smoke" x1=".2" y1="0" x2=".65" y2=".53">
+            <stop stop-color="#080809"/><stop offset="1" stop-color="#171719" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <path d="M-20 0H367V200C195 158 172 20-20 131Z" fill="url(#silver)"/>
+        <path d="M-20 0H367V131C210 150 170-27-20 84Z" fill="url(#smoke)"/>
+        <path d="M-20 131C172 20 195 158 367 200" fill="none" stroke="url(#silver)" stroke-width="1.4"/>
+        <path d="M-20 235C77 460 280 214 390 337V445H-20Z" fill="url(#silver)"/>
+        <path d="M-20 235C77 460 280 214 390 337" fill="none" stroke="url(#silver)" stroke-width="1.6"/>
+        <path d="M-20 305C133 464 233 239 370 361V449H-20Z" fill="url(#smoke)"/>
+        <path d="M-20 360C162 478 250 302 370 375V454H-20Z" fill="url(#silver)"/>
+      </svg>
+      <span class="appIcon"><img src="icon.png" alt="" width="150" height="150"></span>
+      <h1>Threadline</h1>
+      <p>Search and export your<br>Messages history.</p>
+    </div>
+    <div id="choices">
+      <button id="open" class="source" data-icon="messages" disabled>
+        <span><b id="openTitle">Open Messages</b><small id="openHint">Read local conversations on this Mac</small></span><i data-icon="right"></i>
+      </button>
+      <button class="source" id="database" data-icon="folder" hidden>
+        <span><b>Open Another Library…</b><small>Choose a chat.db file or folder</small></span><i data-icon="right"></i>
+      </button>
+      <button class="source" id="sample" data-icon="sample" hidden>
+        <span><b>Explore Sample Data</b><small>Browse 14 fictional conversations</small></span><i data-icon="right"></i>
+      </button>
+      <button id="privacy" data-icon="lock" hidden>About access and privacy</button>
+      <p id="note">Your terminal needs permission to read the Messages folder. Nothing is exported automatically.</p>
+      <span id="opening" class="shimmer" role="status" aria-label="Opening library" hidden></span>
+    </div>
+  </div>
+</div>
+<dialog id="accessDialog" aria-labelledby="welcome">
+  <div class="heading"><h1 id="welcome">Access and privacy</h1><button class="icon close" data-icon="x" aria-label="Close"></button></div>
+  <p id="explain"></p>
+  <div id="accessDetails" hidden>
+    <div class="folderPath">
+      <i data-icon="folder"></i><code>~/Library/Messages</code>
+      <button id="copyFolder">Copy Path</button>
+    </div>
+    <p id="privacyNotes">Choose just the Messages folder. With your permission, Threadline shows names and profile photos from Contacts. Photos from Contacts are never exported. Names stay out of exports unless you include them.</p>
+    <div id="settingsNotes" hidden>
+      <p>In <b>Full Disk Access</b>, click <b>+</b> and select <b>Threadline</b>. If offered, click <b>Choose Folder</b> and select <b>Messages</b>. To jump there, copy the path above, press ⇧⌘G in the picker and paste.</p>
+      <p>Leave <b>Bypass System Protections</b> off. You can also open a saved copy with <b>Open Another Library…</b></p>
+    </div>
+  </div>
+  <div class="actions">
+    <button class="button close" id="done">Done</button>
+    <button id="retry" class="button" hidden>Try Again</button>
+    <button id="authorize" class="button primary" hidden>Choose Messages Folder…</button>
+    <button id="settings" class="button primary" hidden>Open Privacy Settings…</button>
+  </div>
+</dialog>
+<dialog id="peopleDialog" aria-labelledby="peopleTitle">
+ <div id="galleryView">
+  <div class="galleryHead">
+    <button class="icon close" data-icon="x" aria-label="Close" autofocus></button>
+    <button class="glass icon" id="mediaSidebar" data-icon="panel" title="Toggle sidebar" aria-label="Toggle sidebar" aria-controls="sidebar"></button>
+    <span id="galleryPortrait"></span>
+    <div class="galleryIdentity">
+      <h1 id="peopleTitle">All Media</h1>
+      <div id="chatSummary"><span id="service"></span> · <span id="details"></span></div>
+      <span id="galleryScope">Across all conversations</span>
+    </div>
+    <button id="findMedia" class="icon" data-icon="search" aria-controls="mediaSearchBox" aria-label="Search media" title="Search people or groups (⌘F)"></button>
+    <div id="mediaSearchBox" class="input" hidden>
+      <i data-icon="search"></i>
+      <input type="search" id="mediaSearch" aria-label="Search people or groups" placeholder="Search people or groups" maxlength="512" autocomplete="off" spellcheck="false">
+    </div>
+    <button id="endMediaSearch">Done</button>
+    <div id="galleryActions" hidden>
+      <button id="selectMedia" aria-pressed="false">Select</button>
+      <button id="saveMedia" class="icon" data-icon="download"><span class="srOnly" id="saveMediaLabel">Export All…</span></button>
+    </div>
+    <button id="pin" class="icon" data-icon="pin"><span id="pinLabel" class="srOnly">Pin Conversation</span></button>
+  </div>
+  <details id="contactDetails"><summary id="memberLabel">Contact information</summary><div id="members"></div></details>
+  <div class="galleryToolbar">
+    <h2 id="galleryTitle">Photos &amp; Videos</h2>
+    <div id="mediaFilters" role="group" aria-label="Media type">
+      <button data-kind="all" aria-pressed="true">All</button>
+      <button data-kind="photo" aria-pressed="false">Photos</button>
+      <button data-kind="video" aria-pressed="false">Videos</button>
+    </div>
+    <div id="galleryTools" hidden>
+      <div class="mediaSortControl">
+        <select id="mediaSort" aria-label="Sort media">
+          <option value="newest">Newest First</option>
+          <option value="oldest">Oldest First</option>
+          <option value="largest">Largest First</option>
+          <option value="smallest">Smallest First</option>
+        </select>
+        <i data-icon="chevron"></i>
+      </div>
+      <button id="toggleMediaFilters" class="icon" data-icon="filters" aria-controls="galleryOptions" aria-expanded="false" title="Filters">
+        <span class="srOnly">Filters</span><span class="srOnly" id="mediaFilterCount" hidden></span>
+      </button>
+    </div>
+  </div>
+  <div id="galleryOptions" role="group" aria-label="Filter media" hidden>
+    <div id="conversationPicker">
+      <span id="mediaChatLabel">Conversation</span>
+      <button id="mediaChat" aria-haspopup="listbox" aria-controls="conversationList" aria-expanded="false"
+              aria-labelledby="mediaChatLabel mediaChatTitle">
+        <span id="mediaChatTitle">All Conversations</span><i data-icon="chevron"></i>
+      </button>
+      <div id="conversationMenu" hidden>
+        <div class="pickerSearch"><button id="pickerBack" class="icon" data-icon="back" aria-label="Back to filters"></button>
+        <div class="input"><i data-icon="search"></i>
+          <input id="conversationSearch" role="combobox" aria-label="Find a conversation" aria-expanded="true"
+                 aria-autocomplete="list" aria-controls="conversationList" placeholder="Name, number, or email" autocomplete="off" spellcheck="false">
+        </div></div>
+        <div id="conversationList" role="listbox" aria-label="Conversations"></div>
+      </div>
+    </div>
+    <label>Direction<select id="mediaDirection">
+      <option value="all">Both</option>
+      <option value="sent">Sent</option>
+      <option value="received">Received</option>
+    </select></label>
+    <label>Date<select id="mediaDate">
+      <option value="any">Any Date</option>
+      <option value="7">Last 7 Days</option>
+      <option value="30">Last 30 Days</option>
+      <option value="year">This Year</option>
+      <option value="custom">Custom Range…</option>
+    </select></label>
+    <div id="mediaDates" hidden>
+      <label>From<input id="mediaStart" type="date"></label>
+      <label>Through<input id="mediaEnd" type="date" aria-describedby="mediaDateError"></label>
+      <span id="mediaDateError" role="alert" hidden>End date must be on or after the start date.</span>
+    </div>
+    <div class="filterFooter">
+      <button id="clearMedia">Clear Filters</button>
+      <button id="doneFiltering">Done</button>
+    </div>
+  </div>
+  <div id="galleryNotice" role="status" hidden></div>
+  <section id="galleryViewport" aria-labelledby="galleryTitle" tabindex="0">
+    <div id="galleryGrid" class="galleryTiles"></div>
+    <div id="gallerySkeleton" class="galleryTiles" aria-hidden="true" hidden></div>
+    <div id="galleryStatus" role="status"></div>
+    <button id="moreMedia" hidden>Show More</button>
+  </section>
+ </div>
+</dialog>
+<dialog id="mediaSaving" aria-labelledby="mediaSavingTitle">
+  <h1 id="mediaSavingTitle">Saving media</h1>
+  <progress id="mediaBar" aria-label="Saving media"></progress>
+  <div><span id="mediaCounts" role="status"></span><button id="stopMedia" class="button">Stop</button></div>
+</dialog>
+<form id="mediaDownload" method="post" action="/media-export" hidden>
+  <input type="hidden" id="mediaToken" name="token">
+  <input type="hidden" id="mediaPayload" name="options">
+</form>
+<dialog id="dateDialog" aria-labelledby="jumpTitle">
+ <form id="jump">
+  <div class="heading"><h1 id="jumpTitle">Jump to date</h1><button type="button" class="icon close" data-icon="x" aria-label="Close"></button></div>
+  <p id="range"></p>
+  <label>Date<input type="date" id="date" required></label>
+  <div class="actions"><button type="button" class="button close">Cancel</button><button class="button primary">Jump to message</button></div>
+ </form>
+</dialog>
+<dialog id="exportDialog" aria-labelledby="exportTitle">
+ <form id="save" method="post" action="/export">
+  <div class="heading"><h1 id="exportTitle">Export messages</h1><button type="button" class="icon close" data-icon="x" aria-label="Close"></button></div>
+  <p id="saveHint">Save a copy to your browser’s download location.</p>
+  <label>Conversation<select name="id" id="scope"><option></option><option value="all">All conversations</option></select></label>
+  <label>Format<select id="format" name="format"><option value="html">HTML — readable transcript</option><option value="txt">TXT — plain text</option><option value="json">JSON — structured data</option><option value="jsonl">JSONL — one record per line</option><option value="csv">CSV — spreadsheet</option></select></label>
+  <div class="dates"><label>From<input id="from" name="start" type="date"></label><label>Through<input id="through" name="end" type="date"></label></div>
+  <label class="check" id="mediaOption"><input id="media" type="checkbox" name="media" value="yes">Include local attachments in a ZIP</label>
+  <p id="fileHint" hidden>Attachments are unavailable. You can still export the conversation text.</p>
+  <label class="check" id="namesOption" hidden><input id="names" type="checkbox">Include names from Contacts</label>
+  <p class="hint" id="estimate"></p>
+  <input name="token" type="hidden" id="ticket">
+  <div class="actions"><button type="button" class="button close">Cancel</button><button class="button primary" id="download" data-icon="download">Export HTML</button></div>
+ </form>
+</dialog>
+<dialog id="shortcuts" aria-labelledby="shortcutTitle">
+ <div class="heading"><h1 id="shortcutTitle">Keyboard shortcuts</h1><button class="icon close" data-icon="x" aria-label="Close"></button></div>
+ <dl><dt>Search all conversations</dt><dd>⌘ K</dd><dt>Search this conversation</dt><dd>⌘ F</dd>
+ <dt>All Media</dt><dd>⇧ ⌘ G</dd>
+ <dt>Next / previous match</dt><dd>Enter / ⇧ Enter</dd><dt>Jump to a date</dt><dd>J</dd>
+ <dt>First / latest message</dt><dd>Home / End</dd><dt>Export</dt><dd>E</dd><dt>Shortcuts</dt><dd>?</dd></dl>
+</dialog>
+<dialog id="photo" aria-labelledby="filename">
+  <div class="heading"><strong id="filename"></strong><button class="icon close" data-icon="x" aria-label="Close"></button></div>
+  <img id="picture" alt="Attachment preview">
+  <video id="movie" playsinline controls hidden></video>
+  <div id="mediaFooter" hidden><span id="mediaSource"></span><button id="goToMessage" data-icon="messages">Show in Conversation</button></div>
+</dialog>
+<div role="status" id="toast" hidden></div>
+</body></html>

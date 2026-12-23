@@ -1,0 +1,4 @@
+#!/bin/sh
+set -eu
+cd_path=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
+exec python3 -B "$cd_path/run.py" "$@"
