@@ -1,4 +1,5 @@
 import AppKit
+import Sparkle
 import UniformTypeIdentifiers
 import WebKit
 import AVKit
@@ -45,7 +46,10 @@ import AVKit
 }
 
 @MainActor final class Threadline: NSObject, NSApplicationDelegate, WKNavigationDelegate,
-    WKScriptMessageHandlerWithReply {
+    WKScriptMessageHandlerWithReply, SPUUpdaterDelegate, NSMenuItemValidation {
+    private lazy var updates = SPUStandardUpdaterController(
+        startingUpdater: false, updaterDelegate: self, userDriverDelegate: nil)
+    private var pendingInstall: (() -> Void)?
     private let welcome = NSSize(width: 720, height: 424)
     private let page = Bundle.main.url(forResource: "index", withExtension: "html", subdirectory: "Viewer")!
     private var window: NSWindow!
@@ -59,13 +63,21 @@ import AVKit
     private var attachmentsFolder: URL?
     private var scopedAttachments: URL?
     private var previousFrame: NSRect?
-    private var saving = false
+    private var saving = false {
+        didSet {
+            if !saving, let install = pendingInstall {
+                pendingInstall = nil
+                install()
+            }
+        }
+    }
     private var stopMediaExport = false
     private var lastMediaFolder: URL?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         signal(SIGPIPE, SIG_IGN)
         makeMenu()
+        updates.startUpdater()
         let config = WKWebViewConfiguration()
         config.websiteDataStore = .nonPersistent()
         config.setURLSchemeHandler(portraits, forURLScheme: "threadline-contact")
@@ -113,6 +125,9 @@ import AVKit
         }
         let app = submenu("Threadline")
         app.addItem(withTitle: "About Threadline", action: #selector(showAbout(_:)), keyEquivalent: "").target = self
+        app.addItem(withTitle: "Check for Updates…", action: #selector(checkForUpdates(_:)), keyEquivalent: "").target = self
+        app.addItem(withTitle: "Automatically Check for Updates", action: #selector(toggleUpdates(_:)),
+                    keyEquivalent: "").target = self
         app.addItem(.separator())
         app.addItem(withTitle: "Hide Threadline", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
         app.addItem(withTitle: "Quit Threadline", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
@@ -140,6 +155,31 @@ import AVKit
         }
         viewMenu.addItem(withTitle: "Minimize", action: #selector(NSWindow.performMiniaturize(_:)), keyEquivalent: "m")
         NSApp.mainMenu = menu
+    }
+
+    func validateMenuItem(_ item: NSMenuItem) -> Bool {
+        if item.action == #selector(checkForUpdates(_:)) {
+            return !saving && updates.updater.canCheckForUpdates
+        }
+        if item.action == #selector(toggleUpdates(_:)) {
+            item.state = updates.updater.automaticallyChecksForUpdates ? .on : .off
+        }
+        return true
+    }
+
+    @objc private func checkForUpdates(_ sender: NSMenuItem) {
+        updates.checkForUpdates(sender)
+    }
+
+    @objc private func toggleUpdates(_ sender: NSMenuItem) {
+        updates.updater.automaticallyChecksForUpdates.toggle()
+    }
+
+    func updater(_ updater: SPUUpdater, shouldPostponeRelaunchForUpdate item: SUAppcastItem,
+                 untilInvokingBlock installHandler: @escaping () -> Void) -> Bool {
+        guard saving else { return false }
+        pendingInstall = installHandler
+        return true
     }
 
     @objc private func showAbout(_ sender: NSMenuItem) {

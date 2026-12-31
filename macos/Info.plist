@@ -7,9 +7,18 @@
   <key>CFBundleDisplayName</key><string>Threadline</string>
   <key>CFBundleName</key><string>Threadline</string>
   <key>CFBundleIconFile</key><string>AppIcon.icns</string>
-  <key>CFBundleShortVersionString</key><string>1.0.0</string>
-  <key>CFBundleVersion</key><string>1</string>
+  <key>CFBundleShortVersionString</key><string>1.0.1</string>
+  <key>CFBundleVersion</key><string>2</string>
   <key>CFBundlePackageType</key><string>APPL</string>
+  <key>SUFeedURL</key><string>https://aklarby.github.io/threadline/appcast.xml</string>
+  <key>SUPublicEDKey</key><string>0mCnt+L31f6k6l+cwKuYwkQl3px6IQ43KZyxI+vZLpY=</string>
+  <key>SURequireSignedFeed</key><true/>
+  <key>SURequireFeedBundleIdentifier</key><true/>
+  <key>SUVerifyUpdateBeforeExtraction</key><true/>
+  <key>SUAllowsPackageUpdates</key><false/>
+  <key>SUEnableSystemProfiling</key><false/>
+  <key>SUAllowsAutomaticUpdates</key><false/>
+  <key>SUScheduledCheckInterval</key><integer>86400</integer>
   <key>LSMinimumSystemVersion</key><string>13.0</string>
   <key>NSHighResolutionCapable</key><true/>
   <key>NSContactsUsageDescription</key><string>Threadline shows contact names and profile photos beside your conversations. Photos from Contacts stay on your Mac and are never exported.</string>

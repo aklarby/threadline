@@ -25,55 +25,42 @@ python -m pip install --only-binary=:all: pyinstaller==6.22.3
 
 The build stages a new app, checks the reader with fictional messages and
 no Python on its search path, verifies both architectures, and creates
-`dist/Threadline-1.0.0-universal-local.dmg`. It leaves the development app alone.
-This image has an ad hoc signature. Keep it for local testing. [Gatekeeper](https://support.apple.com/en-us/102445)
-may block it if someone downloads it.
+`dist/Threadline-1.0.1-universal-local.dmg`. It leaves the development app alone.
 
-## Sign and notarize a release
+Before a release, run the [synthetic tests](development.md#test-and-package). Use the sample to check search, playback and export. The browser viewer, CLI and Homebrew formula remain separate from Sparkle. Keep the Python virtual environment active during packaging and publishing.
 
-Use a [Developer ID Application certificate](https://developer.apple.com/help/account/certificates/create-developer-id-certificates/)
-and its private key in the signing Mac’s keychain. For a company team, first
-get the organization’s permission to distribute Threadline under its name.
-The team’s Account Holder can arrange signing. A team invitation alone does
-not provide a signing identity. The commands below assume a local certificate
-and an authorized [notarytool keychain profile](https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution).
+## Software updates
 
-1. Run the [tests](development.md#test-and-package) and build from a clean checkout
-   in the packaging environment above. Review the bundled dependencies and notices
-   when changing Python or PyInstaller.
-2. Replace the placeholder with the full certificate name. The build signs the
-   reader, app, and disk image. Only the disk image is submitted to Apple.
+The build verifies the pinned [Sparkle](https://sparkle-project.org/documentation/) archive in `build/` and signs the embedded helpers, framework and app in that order. Local previews are ad hoc signed. Keep them out of public downloads.
 
-   ```sh
-   ./build-macos.sh --dmg --identity "Developer ID Application: Organization (TEAMID)"
-   dmg=dist/Threadline-1.0.0-universal.dmg
-   xcrun notarytool submit "$dmg" --keychain-profile "threadline-notary" --wait
-   ```
+The first updater build is 1.0.1 (build 2). Install it once by hand over 1.0.0. On the second launch, Sparkle asks about automatic checks. **Threadline → Automatically Check for Updates** changes this preference. When enabled, Sparkle checks about once a day while the app is running. Users approve each installation. Profiling and package installers are disabled.
 
-3. Continue only after Apple returns **Accepted**. Attach and verify the ticket,
-   then calculate the checksum of the finished image.
+The app reads [appcast.xml](https://aklarby.github.io/threadline/appcast.xml) from GitHub Pages. The feed contains the app identifier, build number, display version, minimum macOS version, plain-text notes and a signed DMG URL for a specific release tag. Sparkle verifies the feed and the download before unpacking it. The first publication activates the feed.
 
-   ```sh
-   xcrun stapler staple "$dmg"
-   xcrun stapler validate "$dmg"
-   codesign --verify --strict --verbose=2 "$dmg"
-   hdiutil verify "$dmg"
-   shasum -a 256 "$dmg"
-   ```
+## Prepare the signing Mac
 
-4. Test a downloaded copy on a clean Mac. Drag Threadline into Applications
-   and open **Explore Sample Data**. Check search, media playback, and export
-   on both Intel and Apple silicon before advertising support for both.
+- Use an authorized Developer ID Application certificate and a [notarytool Keychain profile](https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution). Set `DEVELOPER_ID` to the full certificate name and `NOTARY_PROFILE` to the profile name. The certificate holder and team are visible on the download. Use the same identity for subsequent versions.
+- Sparkle uses the login Keychain account `local.threadline.desktop`. Its public key is `SUPublicEDKey` in `macos/Info.plist`. Keep a protected backup of the private key outside the repository. On a replacement Mac, restore the same key with Sparkle’s `generate_keys --account local.threadline.desktop` tool and its import option. Never upload signing material to GitHub. The release script stops if the public keys differ.
+- For publication, sign in to the GitHub CLI with release, workflow and Pages permissions on `aklarby/threadline`. The Pages site is dedicated to the update feed. The first publish enables Actions-based Pages if needed.
 
-## Publish on GitHub
+## Release
 
-- Keep signing keys, certificates, keychain profiles, local libraries, exports,
-  and real conversations out of the repository. Use the fictional demo for images.
-- Changes to `main` go through a pull request, including administrator changes.
-  Run the [tests](development.md#test-and-package) locally or start the optional
-  **Threadline checks** workflow on GitHub.
-- Tag the tested commit and attach only the notarized DMG and its checksum to a
-  [GitHub Release](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases).
-  Name the assets `Threadline.dmg` and `Threadline.dmg.sha256` to keep the
-  README download link working. Never upload the entire `dist` directory.
-  The local Homebrew formula includes a path on the build Mac.
+Increase both `CFBundleShortVersionString` and the integer `CFBundleVersion` in `macos/Info.plist` for each new release. Keep `threadline/__init__.py` in sync with the displayed version. Changes to main go through a pull request, including administrator changes. Start from a clean checkout. Save public release notes as a plain-text file outside the checkout.
+
+To build, sign, submit the DMG to Apple for notarization and verify the signed release locally, run
+
+```sh
+./release-macos.sh --prepare /path/to/notes.txt
+```
+
+This leaves the DMG, checksum and signed feed under `dist/v<version>/`. Verify the app from a writable Applications folder on a clean Mac. Test an upgrade from the previous Sparkle build, relaunch and check again. Check both Intel and Apple silicon before advertising support.
+
+To run the full process and publish the current GitHub main commit in one command, run
+
+```sh
+./release-macos.sh --publish /path/to/notes.txt
+```
+
+This builds from the commit, notarizes, staples and signs the final image for Sparkle, then creates a GitHub Release with exactly `Threadline.dmg`, `Threadline.dmg.sha256` and `appcast.xml`. The stable download name keeps the README link working. The command starts **Publish signed update feed** on main and checks that the live feed matches the signed file byte for byte.
+
+If Pages deployment fails after publication, rerun only that workflow on main. It fetches the latest stable release’s feed without modifying it. Never edit a signed XML file or replace a published DMG. Use a higher build number and a new tag to correct a release.

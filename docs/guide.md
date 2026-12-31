@@ -207,6 +207,7 @@ Downloads directory may be backed up or synced.
 
 ## Data and privacy
 
+- Update checks contact GitHub for a signed version list. GitHub receives ordinary web request information, including your IP address and app version. The updater sends no library contents, filenames or selection history. Automatic checks are optional.
 - The app opens `~/Library/Messages/chat.db` using SQLite read-only mode and
   query-only transactions. It never sends, edits or marks messages read. It can
   see pending committed changes in the local write-ahead log.
