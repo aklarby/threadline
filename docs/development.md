@@ -43,7 +43,7 @@ build and a Homebrew installation test. It runs only when requested.
 
 To generate a distributable formula after choosing a repository,
 run `python3 tools/build.py --github OWNER/REPOSITORY`. Upload the generated
-tar.gz to the corresponding v1.0.0 release and place `dist/threadline.rb` in
+tar.gz to the corresponding v1.0.1 release and place `dist/threadline.rb` in
 your tap's Formula directory. The default build uses a local file URL. Never
 publish that local formula. Build output uses an explicit source allowlist.
 

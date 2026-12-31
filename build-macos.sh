@@ -5,18 +5,16 @@ export MACOSX_DEPLOYMENT_TARGET=13.0
 export CLANG_MODULE_CACHE_PATH="$PWD/build/swift-cache"
 mkdir -p build/AppIcon.iconset dist
 
-# Build the normal development app in place. Stage the DMG separately so it
-# can never pick up an old bundle, an export, or files dropped in the repo.
-app="Threadline.app"
-stage=""
+# Stage a fresh bundle so a previous framework or reader never leaks into it.
+stage="$(mktemp -d "${TMPDIR:-/tmp}/threadline-app.XXXXXXXX")"
+trap 'rm -rf -- "$stage"' EXIT
+app="$stage/image/Threadline.app"
+dmg=false
 identity="-"
 case "${1:-}" in
   "") ;;
   --dmg)
-    # Synced project folders can add Finder metadata that invalidates signing.
-    stage="$(mktemp -d "${TMPDIR:-/tmp}/threadline-dmg.XXXXXXXX")"
-    trap 'rm -rf -- "$stage"' EXIT
-    app="$stage/image/Threadline.app"
+    dmg=true
     if [[ $# == 3 && "$2" == --identity && "$3" == "Developer ID Application: "* ]]; then
       identity="$3"
     elif [[ $# != 1 ]]; then
@@ -26,6 +24,9 @@ case "${1:-}" in
   *) echo "Usage: ./build-macos.sh [--dmg]" >&2; exit 2 ;;
 esac
 
+source ./sparkle.sh
+prepare_sparkle "$stage/sparkle"
+sparkle_flags=(-F "$stage/sparkle" -Xlinker -rpath -Xlinker @executable_path/../Frameworks)
 dest="$app/Contents"
 assets="$dest/Resources/Viewer"
 mkdir -p "$dest/MacOS" "$assets"
@@ -37,10 +38,10 @@ build/IconGenerator build/AppIcon.iconset
 iconutil -c icns build/AppIcon.iconset -o "$dest/Resources/AppIcon.icns"
 
 signature=(--sign "$identity")
-if [[ -n "$stage" ]]; then
+if $dmg; then
   # Both Swift slices and the reader must run natively on Intel and Apple silicon.
   for cpu in arm64 x86_64; do
-    swiftc -O -target "$cpu-apple-macosx13.0" -D BUNDLED_READER -parse-as-library \
+    swiftc -O -target "$cpu-apple-macosx13.0" -D BUNDLED_READER "${sparkle_flags[@]}" -parse-as-library \
       macos/{main,Reader,Contacts}.swift -o "$stage/Threadline-$cpu"
   done
   lipo -create "$stage/Threadline-"{arm64,x86_64} -output "$dest/MacOS/Threadline"
@@ -62,18 +63,29 @@ if [[ -n "$stage" ]]; then
     lipo "$exe" -verify_arch arm64
     lipo "$exe" -verify_arch x86_64
   done
-  codesign --force "${signature[@]}" --options runtime "$app"
 else
   /usr/bin/python3 -I -B tools/build.py --out dist
   cp dist/threadline.pyz "$dest/Resources/"
-  swiftc -target "$(uname -m)-apple-macosx13.0" -parse-as-library macos/{main,Reader,Contacts}.swift -o "$dest/MacOS/Threadline"
-  codesign --force "${signature[@]}" "$app"
+  swiftc -target "$(uname -m)-apple-macosx13.0" "${sparkle_flags[@]}" -parse-as-library macos/{main,Reader,Contacts}.swift -o "$dest/MacOS/Threadline"
 fi
+embed_sparkle "$stage/sparkle" "$dest" "$identity"
+chmod -R a+rX,go-w "$stage/image"
+umask 022
+# Ad hoc builds cannot use library validation with an embedded framework.
+app_sign=("${signature[@]}")
+if [[ "$identity" != - ]]; then app_sign+=(--options runtime); fi
+codesign --force "${app_sign[@]}" "$app"
 codesign --verify --deep --strict "$app"
-touch "$app"
+verify_sparkle "$dest" "$dest/MacOS/Threadline"
 
-if [[ -z "$stage" ]]; then
-  echo "Built $PWD/$app"
+if ! $dmg; then
+  if [[ -e Threadline.app || -L Threadline.app ]]; then
+    [[ ! -L Threadline.app && "$(plutil -extract CFBundleIdentifier raw Threadline.app/Contents/Info.plist)" == local.threadline.desktop ]] ||
+      { echo "Unrelated bundle at Threadline.app." >&2; exit 1; }
+    mv Threadline.app "$stage/previous.app"
+  fi
+  mv "$app" Threadline.app
+  echo "Built $PWD/Threadline.app"
   exit 0
 fi
 

@@ -30,6 +30,10 @@ open it, and drag **Threadline** into **Applications**. Eject the disk image
 and launch the app from Applications. The signed, notarized download runs on
 Apple silicon and Intel Macs and includes the Python runtime.
 
+Choose **Threadline → Check for Updates…** to see release notes and install a newer version.
+You can opt into daily checks in the same menu. Installation always needs your approval.
+If your copy has no update menu, install a release with Sparkle (1.0.1 or later) once from the download link above.
+
 **Try it first.** Choose **Explore Sample Data** to open 14 fictional conversations
 without granting access to Messages or Contacts. The screenshots show this sample.
 Press **⌘K**, search for `trail map`, and select the
@@ -65,7 +69,7 @@ to keep them with the transcript.
 ## Privacy
 
 Threadline reads the local Messages database without changing it. The Mac app
-uses no hosted service, opens no listening port, and collects no analytics.
+opens no listening port and collects no analytics. Optional software updates contact GitHub.
 [Contacts](docs/guide.md#contacts) can supply names and photos with your permission.
 Contact names stay out of exports by default. **Exports are unencrypted.**
 [See what Threadline reads and stores](docs/guide.md#data-and-privacy).
@@ -73,7 +77,7 @@ Contact names stay out of exports by default. **Exports are unencrypted.**
 ## Build from source
 
 With the Xcode Command Line Tools and Python 3.9 or later installed, open
-Terminal in the project folder and build the Mac app.
+Terminal in the project folder and build the Mac app. The first build downloads and verifies [Sparkle](https://sparkle-project.org/).
 
 ```sh
 ./build-macos.sh
