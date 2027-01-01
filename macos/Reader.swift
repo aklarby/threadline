@@ -1,7 +1,7 @@
+import AVFoundation
 import Foundation
 import ImageIO
 import UniformTypeIdentifiers
-import AVFoundation
 
 /// One private subprocess per window. Serializing requests lets us frame a reply
 /// with a single newline, including when the index spans many pipe buffers.
@@ -12,13 +12,13 @@ actor Reader {
 
     init() throws {
         #if BUNDLED_READER
-        process.executableURL = Bundle.main.bundleURL.appendingPathComponent("Contents/Helpers/ThreadlineReader")
+            process.executableURL = Bundle.main.bundleURL.appendingPathComponent("Contents/Helpers/ThreadlineReader")
         #else
-        guard let archive = Bundle.main.url(forResource: "threadline", withExtension: "pyz") else {
-            throw CocoaError(.fileNoSuchFile)
-        }
-        process.executableURL = URL(fileURLWithPath: "/usr/bin/python3")
-        process.arguments = ["-I", "-S", "-B", archive.path, "--desktop"]
+            guard let archive = Bundle.main.url(forResource: "threadline", withExtension: "pyz") else {
+                throw CocoaError(.fileNoSuchFile)
+            }
+            process.executableURL = URL(fileURLWithPath: "/usr/bin/python3")
+            process.arguments = ["-I", "-S", "-B", archive.path, "--desktop"]
         #endif
         process.standardInput = input
         process.standardOutput = output
@@ -46,7 +46,10 @@ actor Reader {
     /// Keep local paths on the native side. WebKit can request an attachment
     /// ID, but can neither supply a filename nor see the resolved location.
     private struct Location: Decodable {
-        struct File: Decodable { let path: String?; let state: String? }
+        struct File: Decodable {
+            let path: String?
+            let state: String?
+        }
         let value: File?
     }
 
@@ -76,8 +79,12 @@ actor Reader {
 }
 
 private func localMovie(_ url: URL) -> AVURLAsset {
-    AVURLAsset(url: url, options: [AVURLAssetReferenceRestrictionsKey: AVAssetReferenceRestrictions.forbidAll.rawValue,
-                                   AVURLAssetShouldSupportAliasDataReferencesKey: false])
+    AVURLAsset(
+        url: url,
+        options: [
+            AVURLAssetReferenceRestrictionsKey: AVAssetReferenceRestrictions.forbidAll.rawValue,
+            AVURLAssetShouldSupportAliasDataReferencesKey: false,
+        ])
 }
 
 private struct Thumbnail: Encodable {
@@ -90,7 +97,7 @@ private struct Thumbnail: Encodable {
     // enable other decoders, even when the system type registry is unavailable.
     private static let formats: Set<String> = [
         "public.jpeg", "public.png", "com.compuserve.gif", "org.webmproject.webp",
-        "public.heic", "public.heics", "public.heif", "public.avif"
+        "public.heic", "public.heics", "public.heif", "public.avif",
     ]
 
     func response() throws -> String {
@@ -99,8 +106,10 @@ private struct Thumbnail: Encodable {
 
     // Scrolling never requests an iCloud download. Only an explicit click can.
     static func unavailable(_ url: URL, download: Bool, video: Bool) throws -> Thumbnail? {
-        let values = try url.resourceValues(forKeys: [.isRegularFileKey, .fileSizeKey,
-            .isUbiquitousItemKey, .ubiquitousItemDownloadingStatusKey, .ubiquitousItemIsDownloadingKey])
+        let values = try url.resourceValues(forKeys: [
+            .isRegularFileKey, .fileSizeKey,
+            .isUbiquitousItemKey, .ubiquitousItemDownloadingStatusKey, .ubiquitousItemIsDownloadingKey,
+        ])
         if values.isUbiquitousItem == true && values.ubiquitousItemDownloadingStatus == .notDownloaded {
             if values.ubiquitousItemIsDownloading == true { return Thumbnail(state: "downloading") }
             guard download else { return Thumbnail(state: "cloud") }
@@ -139,12 +148,13 @@ private struct Thumbnail: Encodable {
                 kCGImageSourceCreateThumbnailFromImageAlways: true,
                 kCGImageSourceCreateThumbnailWithTransform: true,
                 kCGImageSourceThumbnailMaxPixelSize: 640,
-                kCGImageSourceShouldCacheImmediately: true
+                kCGImageSourceShouldCacheImmediately: true,
             ]
             guard let source = CGImageSourceCreateWithURL(url as CFURL, nil),
-                  let type = CGImageSourceGetType(source),
-                  formats.contains(type as String),
-                  let image = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else {
+                let type = CGImageSourceGetType(source),
+                formats.contains(type as String),
+                let image = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)
+            else {
                 return Thumbnail(state: "unsupported")
             }
             return encode(image)
@@ -156,13 +166,15 @@ private struct Thumbnail: Encodable {
     }
 
     static func encode(_ image: CGImage, duration: Int? = nil) -> Thumbnail {
-        let alpha = duration == nil && [.first, .last, .premultipliedFirst, .premultipliedLast].contains(image.alphaInfo)
+        let alpha =
+            duration == nil && [.first, .last, .premultipliedFirst, .premultipliedLast].contains(image.alphaInfo)
         let format: UTType = alpha ? .png : .jpeg
         let buffer = NSMutableData()
         guard let dest = CGImageDestinationCreateWithData(buffer, format.identifier as CFString, 1, nil)
         else { return Thumbnail(state: "unsupported") }
         CGImageDestinationAddImage(dest, image, [kCGImageDestinationLossyCompressionQuality: 0.84] as CFDictionary)
         guard CGImageDestinationFinalize(dest) else { return Thumbnail(state: "unsupported") }
-        return Thumbnail(state: "ready", mime: alpha ? "image/png" : "image/jpeg", bytes: buffer as Data, duration: duration)
+        return Thumbnail(
+            state: "ready", mime: alpha ? "image/png" : "image/jpeg", bytes: buffer as Data, duration: duration)
     }
 }

@@ -24,12 +24,14 @@ struct ContactNames {
             CNContactImageDataAvailableKey as CNKeyDescriptor,
             CNContactOrganizationNameKey as CNKeyDescriptor,
             CNContactPhoneNumbersKey as CNKeyDescriptor,
-            CNContactEmailAddressesKey as CNKeyDescriptor
+            CNContactEmailAddressesKey as CNKeyDescriptor,
         ]
         var directory = ContactNames()
         try store.enumerateContacts(with: CNContactFetchRequest(keysToFetch: keys)) { contact, _ in
-            let name = [CNContactFormatter.string(from: contact, style: .fullName) ?? "",
-                        contact.nickname, contact.organizationName].first { !$0.isEmpty }
+            let name = [
+                CNContactFormatter.string(from: contact, style: .fullName) ?? "",
+                contact.nickname, contact.organizationName,
+            ].first { !$0.isEmpty }
             guard let name else { return }
             let phones = contact.phoneNumbers.map { $0.value.stringValue }
             let emails = contact.emailAddresses.map { $0.value as String }
@@ -73,7 +75,8 @@ private actor ThumbnailStore {
 
     func webView(_ webView: WKWebView, start task: WKURLSchemeTask) {
         guard let url = task.request.url, url.host == "portrait",
-              let identifier = identifiers[url.lastPathComponent] else {
+            let identifier = identifiers[url.lastPathComponent]
+        else {
             task.didFailWithError(URLError(.resourceUnavailable))
             return
         }
@@ -90,8 +93,10 @@ private actor ThumbnailStore {
             }
             cache.setObject(bytes as NSData, forKey: token as NSString, cost: bytes.count)
             let mime = bytes.first == 0x89 ? "image/png" : "image/jpeg"
-            task.didReceive(URLResponse(url: url, mimeType: mime, expectedContentLength: bytes.count,
-                                        textEncodingName: nil))
+            task.didReceive(
+                URLResponse(
+                    url: url, mimeType: mime, expectedContentLength: bytes.count,
+                    textEncodingName: nil))
             task.didReceive(bytes)
             task.didFinish()
         }
