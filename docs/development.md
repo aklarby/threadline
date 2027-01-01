@@ -2,6 +2,8 @@
 
 [Back to Threadline](../README.md) · [User guide](guide.md) · [Packaging a Mac download](distribution.md)
 
+See the [Swift conventions and code map](../AGENTS.md) for data ownership and the path through the Mac app. Run `./check-swift.sh` from the repository root to check formatting, size and imports.
+
 ## Implementation
 
 The desktop and browser viewers share a read-only SQLite reader. On opening

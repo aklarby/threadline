@@ -10,6 +10,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Check Swift formatting, size and imports
+        run: ./check-swift.sh
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'

@@ -1,8 +1,8 @@
+import AVKit
 import AppKit
 import Sparkle
 import UniformTypeIdentifiers
 import WebKit
-import AVKit
 
 /// AVKit seeks in the original local file. WebKit never receives a movie path
 /// or a copy of a potentially very large video through the JSON bridge.
@@ -11,7 +11,8 @@ import AVKit
 
     init(asset: AVURLAsset, parent: NSWindow) {
         let size = NSSize(width: min(960, parent.frame.width - 28), height: min(660, parent.frame.height - 64))
-        super.init(contentRect: NSRect(origin: .zero, size: size), styleMask: [.borderless], backing: .buffered, defer: false)
+        super.init(
+            contentRect: NSRect(origin: .zero, size: size), styleMask: [.borderless], backing: .buffered, defer: false)
         backgroundColor = .black
         isRestorable = false
         isReleasedWhenClosed = false
@@ -45,8 +46,10 @@ import AVKit
     override func performClose(_ sender: Any?) { finish() }
 }
 
-@MainActor final class Threadline: NSObject, NSApplicationDelegate, WKNavigationDelegate,
-    WKScriptMessageHandlerWithReply, SPUUpdaterDelegate, NSMenuItemValidation {
+@MainActor
+final class Threadline: NSObject, NSApplicationDelegate, WKNavigationDelegate,
+    WKScriptMessageHandlerWithReply, SPUUpdaterDelegate, NSMenuItemValidation
+{
     private lazy var updates = SPUStandardUpdaterController(
         startingUpdater: false, updaterDelegate: self, userDriverDelegate: nil)
     private var pendingInstall: (() -> Void)?
@@ -84,9 +87,10 @@ import AVKit
         config.userContentController.addScriptMessageHandler(self, contentWorld: .page, name: "threadline")
         view = WKWebView(frame: .zero, configuration: config)
         view.navigationDelegate = self
-        window = NSWindow(contentRect: NSRect(origin: .zero, size: welcome),
-                          styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
-                          backing: .buffered, defer: false)
+        window = NSWindow(
+            contentRect: NSRect(origin: .zero, size: welcome),
+            styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
+            backing: .buffered, defer: false)
         window.title = "Threadline"
         window.isReleasedWhenClosed = false
         window.isRestorable = false
@@ -125,9 +129,12 @@ import AVKit
         }
         let app = submenu("Threadline")
         app.addItem(withTitle: "About Threadline", action: #selector(showAbout(_:)), keyEquivalent: "").target = self
-        app.addItem(withTitle: "Check for Updates…", action: #selector(checkForUpdates(_:)), keyEquivalent: "").target = self
-        app.addItem(withTitle: "Automatically Check for Updates", action: #selector(toggleUpdates(_:)),
-                    keyEquivalent: "").target = self
+        app.addItem(withTitle: "Check for Updates…", action: #selector(checkForUpdates(_:)), keyEquivalent: "").target =
+            self
+        app.addItem(
+            withTitle: "Automatically Check for Updates", action: #selector(toggleUpdates(_:)),
+            keyEquivalent: ""
+        ).target = self
         app.addItem(.separator())
         app.addItem(withTitle: "Hide Threadline", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
         app.addItem(withTitle: "Quit Threadline", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
@@ -140,7 +147,7 @@ import AVKit
             (viewMenu, "Toggle Sidebar", "s", "toggle"), (viewMenu, "Jump to Date…", "j", "day"),
             (viewMenu, "All Media", "G", "allMedia"),
             (viewMenu, "Toggle Timeline", "t", "showTimeline"),
-            (viewMenu, "Refresh", "r", "reload"), (viewMenu, "Keyboard Shortcuts", "/", "keys")
+            (viewMenu, "Refresh", "r", "reload"), (viewMenu, "Keyboard Shortcuts", "/", "keys"),
         ] {
             let item = menu.addItem(withTitle: title, action: #selector(performAction(_:)), keyEquivalent: key)
             item.target = self
@@ -149,8 +156,10 @@ import AVKit
         file.addItem(.separator())
         file.addItem(withTitle: "Close Window", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
         edit.insertItem(.separator(), at: 0)
-        for (title, key, action) in [("Select All", "a", "selectAll:"), ("Paste", "v", "paste:"),
-                                      ("Copy", "c", "copy:"), ("Cut", "x", "cut:"), ("Undo", "z", "undo:")] {
+        for (title, key, action) in [
+            ("Select All", "a", "selectAll:"), ("Paste", "v", "paste:"),
+            ("Copy", "c", "copy:"), ("Cut", "x", "cut:"), ("Undo", "z", "undo:"),
+        ] {
             edit.insertItem(withTitle: title, action: Selector(action), keyEquivalent: key, at: 0)
         }
         viewMenu.addItem(withTitle: "Minimize", action: #selector(NSWindow.performMiniaturize(_:)), keyEquivalent: "m")
@@ -175,8 +184,10 @@ import AVKit
         updates.updater.automaticallyChecksForUpdates.toggle()
     }
 
-    func updater(_ updater: SPUUpdater, shouldPostponeRelaunchForUpdate item: SUAppcastItem,
-                 untilInvokingBlock installHandler: @escaping () -> Void) -> Bool {
+    func updater(
+        _ updater: SPUUpdater, shouldPostponeRelaunchForUpdate item: SUAppcastItem,
+        untilInvokingBlock installHandler: @escaping () -> Void
+    ) -> Bool {
         guard saving else { return false }
         pendingInstall = installHandler
         return true
@@ -188,24 +199,33 @@ import AVKit
         paragraph.paragraphSpacing = 4
         let credits = NSMutableAttributedString(
             string: "Developed by\n",
-            attributes: [.font: NSFont.systemFont(ofSize: NSFont.smallSystemFontSize),
-                         .foregroundColor: NSColor.secondaryLabelColor, .paragraphStyle: paragraph])
-        credits.append(NSAttributedString(
-            string: "Curtis Carlson (@aklarby)",
-            attributes: [.font: NSFont.systemFont(ofSize: NSFont.systemFontSize, weight: .medium),
-                         .foregroundColor: NSColor.labelColor, .paragraphStyle: paragraph]))
-        credits.addAttribute(.link, value: "https://github.com/aklarby",
-                             range: (credits.string as NSString).range(of: "@aklarby"))
+            attributes: [
+                .font: NSFont.systemFont(ofSize: NSFont.smallSystemFontSize),
+                .foregroundColor: NSColor.secondaryLabelColor, .paragraphStyle: paragraph,
+            ])
+        credits.append(
+            NSAttributedString(
+                string: "Curtis Carlson (@aklarby)",
+                attributes: [
+                    .font: NSFont.systemFont(ofSize: NSFont.systemFontSize, weight: .medium),
+                    .foregroundColor: NSColor.labelColor, .paragraphStyle: paragraph,
+                ]))
+        credits.addAttribute(
+            .link, value: "https://github.com/aklarby",
+            range: (credits.string as NSString).range(of: "@aklarby"))
         NSApp.orderFrontStandardAboutPanel(options: [.credits: credits])
     }
 
     @objc private func performAction(_ sender: NSMenuItem) {
         guard library != nil, window.attachedSheet == nil, let id = sender.representedObject as? String else { return }
-        view.callAsyncJavaScript("activate(control)", arguments: ["control": id], in: nil, in: .page, completionHandler: nil)
+        view.callAsyncJavaScript(
+            "activate(control)", arguments: ["control": id], in: nil, in: .page, completionHandler: nil)
     }
 
-    func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction,
-                 decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+    func webView(
+        _ webView: WKWebView, decidePolicyFor action: WKNavigationAction,
+        decisionHandler: @escaping (WKNavigationActionPolicy) -> Void
+    ) {
         decisionHandler(action.targetFrame?.isMainFrame == true && action.request.url == page ? .allow : .cancel)
     }
 
@@ -251,8 +271,11 @@ import AVKit
                 return #"{"value":null}"#
             }
             if url.startAccessingSecurityScopedResource() { scope = url }
-            if action == "authorize" && url.resolvingSymlinksInPath().path != messagesFolder.resolvingSymlinksInPath().path {
-                return #"{"error":"Select the Messages folder inside your Library. For a backup, use Open Another Library."}"#
+            if action == "authorize"
+                && url.resolvingSymlinksInPath().path != messagesFolder.resolvingSymlinksInPath().path
+            {
+                return
+                    #"{"error":"Select the Messages folder inside your Library. For a backup, use Open Another Library."}"#
             }
             data["path"] = url.path
             parent = url.hasDirectoryPath ? url : url.deletingLastPathComponent()
@@ -266,7 +289,8 @@ import AVKit
         if status.error == nil {
             reader = candidate
             library = action
-            attachmentsFolder = action == "sample" ? nil : parent.appendingPathComponent("Attachments", isDirectory: true)
+            attachmentsFolder =
+                action == "sample" ? nil : parent.appendingPathComponent("Attachments", isDirectory: true)
             scopedSource = scope
             scope = nil
             resize(libraryOpen: true)
@@ -284,7 +308,8 @@ import AVKit
         panel.message = "Choose this library’s Attachments folder to view photos and videos stored on this Mac."
         panel.prompt = "Choose Attachments"
         guard await panel.beginSheetModal(for: window) == .OK, let url = panel.url,
-              reader === active else { return #"{"value":false}"# }
+            reader === active
+        else { return #"{"value":false}"# }
         guard url.standardizedFileURL.path == expected.standardizedFileURL.path else {
             return #"{"error":"Choose the Attachments folder inside this Messages library."}"#
         }
@@ -306,7 +331,8 @@ import AVKit
 
     private func savePanel(_ data: [String: Any]) async -> URL? {
         guard let format = data["format"] as? String,
-              ["html", "txt", "json", "jsonl", "csv"].contains(format) else { return nil }
+            ["html", "txt", "json", "jsonl", "csv"].contains(format)
+        else { return nil }
         let all = data["id"] as? String == "all"
         let ext = all || data["media"] as? Bool == true ? "zip" : format
         let panel = NSSavePanel()
@@ -336,26 +362,33 @@ import AVKit
         var data = options
         data["destination"] = folder.path
         struct Batch: Decodable {
-            struct Counts: Decodable { let saved, skipped, total: Int; let done: Bool }
+            struct Counts: Decodable {
+                let saved, skipped, total: Int
+                let done: Bool
+            }
             let value: Counts?
         }
         var result = try await reader.request("exportMedia", data)
         while let counts = try JSONDecoder().decode(Batch.self, from: Data(result.utf8)).value {
             if counts.saved > 0 { lastMediaFolder = folder }
             if counts.done { break }
-            view.callAsyncJavaScript("mediaProgress(copied, skipped, total)",
-                                     arguments: ["copied": counts.saved, "skipped": counts.skipped, "total": counts.total],
-                                     in: nil, in: .page, completionHandler: nil)
+            view.callAsyncJavaScript(
+                "mediaProgress(copied, skipped, total)",
+                arguments: ["copied": counts.saved, "skipped": counts.skipped, "total": counts.total],
+                in: nil, in: .page, completionHandler: nil)
             result = try await reader.request("mediaNext", ["stop": stopMediaExport])
         }
         return result
     }
 
-    func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage,
-                               replyHandler reply: @escaping @MainActor (Any?, String?) -> Void) {
+    func userContentController(
+        _ controller: WKUserContentController, didReceive message: WKScriptMessage,
+        replyHandler reply: @escaping @MainActor (Any?, String?) -> Void
+    ) {
         guard message.frameInfo.isMainFrame, message.webView === view, view.url == page,
-              let body = message.body as? [String: Any], let action = body["action"] as? String,
-              var data = body["data"] as? [String: Any] else {
+            let body = message.body as? [String: Any], let action = body["action"] as? String,
+            var data = body["data"] as? [String: Any]
+        else {
             reply(nil, "Unknown request.")
             return
         }
@@ -363,7 +396,8 @@ import AVKit
             do {
                 switch action {
                 case "settings":
-                    NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles")!)
+                    NSWorkspace.shared.open(
+                        URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles")!)
                     return reply("{}", nil)
                 case "copyFolder":
                     NSPasteboard.general.clearContents()
@@ -390,7 +424,8 @@ import AVKit
                 case "contacts":
                     guard let active = reader, library != "sample" else { return reply(nil, "Open Messages first.") }
                     do {
-                        let directory = data["enabled"] as? Bool == true ? try await ContactNames.fetch() : ContactNames()
+                        let directory =
+                            data["enabled"] as? Bool == true ? try await ContactNames.fetch() : ContactNames()
                         guard reader === active else { return reply(nil, "Library closed.") }
                         let result = try await active.request("contacts", ["cards": directory.cards])
                         guard reader === active else { return reply(nil, "Library closed.") }
@@ -400,16 +435,22 @@ import AVKit
                         }
                         return reply(result, nil)
                     } catch {
-                        return reply(nil, "Contacts unavailable. Allow Threadline in System Settings → Privacy & Security → Contacts.")
+                        return reply(
+                            nil,
+                            "Contacts unavailable. Allow Threadline in System Settings → Privacy & Security → Contacts."
+                        )
                     }
                 case "thumbnail", "downloadPhoto":
                     guard let reader, let id = data["id"] as? Int else { return reply(nil, "No attachment selected.") }
                     let download = action == "downloadPhoto" && library != "sample"
-                    return reply(try await reader.thumbnail(id: id, download: download, video: data["video"] as? Bool == true), nil)
+                    return reply(
+                        try await reader.thumbnail(id: id, download: download, video: data["video"] as? Bool == true),
+                        nil)
                 case "playVideo":
                     guard let active = reader, let id = data["id"] as? Int,
-                          let movie = try? await active.movie(id: id), reader === active,
-                          window.attachedSheet == nil else {
+                        let movie = try? await active.movie(id: id), reader === active,
+                        window.attachedSheet == nil
+                    else {
                         return reply(#"{"error":"This video is unavailable or the format isn’t supported."}"#, nil)
                     }
                     _ = MovieSheet(asset: movie, parent: window)
@@ -418,7 +459,8 @@ import AVKit
                     return reply(try await allowAttachments(), nil)
                 case "openMessages":
                     guard library == "open" || library == "authorize",
-                          let app = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.MobileSMS") else {
+                        let app = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.MobileSMS")
+                    else {
                         return reply(nil, "Messages is unavailable.")
                     }
                     _ = try await NSWorkspace.shared.openApplication(at: app, configuration: .init())
@@ -457,7 +499,10 @@ import AVKit
                 let result = try await reader.request(action, data)
                 reply(result, nil)
             } catch {
-                reply(nil, "Couldn’t reach the local reader. Check that the Mac command line tools are installed and reopen Threadline.")
+                reply(
+                    nil,
+                    "Couldn’t reach the local reader. Check that the Mac command line tools are installed and reopen Threadline."
+                )
             }
         }
     }
